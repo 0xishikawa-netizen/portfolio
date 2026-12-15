@@ -1,0 +1,853 @@
+/*
+ * 黒猫の姿勢と歩き方（骨組みは CatFigure.tsx、状態は src/cat/machine.ts）。
+ * アニメーションするのは transform と opacity だけ。prefers-reduced-motion、
+ * サイトの動きの切り替え（html.motion-off）、画面外（[data-paused]）では停止する。
+ */
+.cat {
+  display: block;
+  overflow: visible;
+  --walk: 0.72s;
+  --run: 0.44s;
+  --ease: cubic-bezier(0.45, 0, 0.25, 1);
+  /* 歩き方のキーフレーム内で使う正弦波に近い緩急。振りの終わりで手足が減速する。 */
+  --swing: cubic-bezier(0.37, 0, 0.63, 1);
+  /* 全身を1本の輪郭で囲む（部位の継ぎ目には線を出さない）。形はテーマの変数で切り替わる。 */
+  filter: var(--cat-outline);
+}
+
+.cat path,
+.cat ellipse,
+.cat circle {
+  fill: var(--cat-body);
+}
+
+.cat .cat-far :is(path, ellipse) {
+  fill: var(--cat-far);
+}
+
+.cat .cat-shadow {
+  fill: currentColor;
+  opacity: 0.07;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 400ms var(--ease);
+}
+
+.cat-root {
+  transform-origin: 70px 50px;
+  transition: transform 380ms var(--ease);
+}
+.cat[data-facing='left'] .cat-root {
+  transform: scaleX(-1);
+}
+
+.cat-body {
+  transform-origin: 40px 52px;
+}
+
+.cat-body,
+.cat-head,
+.cat-leg,
+.cat-shin,
+.cat-ear,
+.cat-tail,
+[class^='cat-tail-'] {
+  transition: transform 640ms var(--ease);
+}
+
+/* ---------------------------------------------------------------- 待機（立ち姿） */
+.cat-back {
+  transform: rotate(-8deg);
+}
+.cat-back .cat-shin {
+  transform: rotate(14deg);
+}
+.cat-tail-1 {
+  transform: rotate(-80deg);
+}
+.cat-tail-2 {
+  transform: rotate(12deg);
+}
+.cat-tail-3 {
+  transform: rotate(16deg);
+}
+.cat-tail-4 {
+  transform: rotate(20deg);
+}
+.cat-tail-5 {
+  transform: rotate(24deg);
+}
+
+/* ---------------------------------------------------------------- 歩き */
+.cat[data-state='walk'] .cat-front {
+  animation: cat-front-swing var(--walk) linear infinite;
+}
+.cat[data-state='walk'] .cat-front .cat-shin {
+  animation: cat-front-flex var(--walk) linear infinite;
+}
+.cat[data-state='walk'] .cat-back {
+  animation: cat-back-swing var(--walk) linear infinite;
+}
+.cat[data-state='walk'] .cat-back .cat-shin {
+  animation: cat-back-flex var(--walk) linear infinite;
+}
+/* 側対歩の順: 左後 → 左前 → 右後 → 右前。4分の1周期ずつずらす。 */
+.cat[data-state='walk'] .cat-fn,
+.cat[data-state='walk'] .cat-fn .cat-shin {
+  animation-delay: calc(var(--walk) * -0.25);
+}
+.cat[data-state='walk'] .cat-bf,
+.cat[data-state='walk'] .cat-bf .cat-shin {
+  animation-delay: calc(var(--walk) * -0.5);
+}
+.cat[data-state='walk'] .cat-ff,
+.cat[data-state='walk'] .cat-ff .cat-shin {
+  animation-delay: calc(var(--walk) * -0.75);
+}
+.cat[data-state='walk'] .cat-bob {
+  transform-origin: 66px 52px;
+  animation: cat-bob var(--walk) var(--swing) infinite;
+}
+.cat[data-state='walk'] .cat-head {
+  animation: cat-nod var(--walk) var(--swing) infinite;
+}
+.cat[data-state='walk'] .cat-tail-1 {
+  transform: rotate(-30deg);
+}
+.cat[data-state='walk'] .cat-tail-2 {
+  transform: rotate(22deg);
+}
+.cat[data-state='walk'] .cat-tail-3 {
+  animation: cat-tail-sway-base 1.8s var(--ease) infinite;
+}
+.cat[data-state='walk'] .cat-tail-4 {
+  animation: cat-tail-sway 1.8s var(--ease) -0.25s infinite;
+}
+.cat[data-state='walk'] .cat-tail-5 {
+  animation: cat-tail-sway 1.8s var(--ease) -0.5s infinite;
+}
+@keyframes cat-tail-sway-base {
+  0%,
+  100% {
+    transform: rotate(22deg);
+  }
+  50% {
+    transform: rotate(30deg);
+  }
+}
+
+@keyframes cat-front-swing {
+  0% {
+    transform: rotate(-26deg);
+    animation-timing-function: linear;
+  }
+  62% {
+    transform: rotate(24deg);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  }
+  100% {
+    transform: rotate(-26deg);
+  }
+}
+@keyframes cat-front-flex {
+  0%,
+  58% {
+    transform: rotate(0deg);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  }
+  78% {
+    transform: rotate(54deg);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+@keyframes cat-back-swing {
+  0% {
+    transform: rotate(-30deg);
+    animation-timing-function: linear;
+  }
+  62% {
+    transform: rotate(20deg);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  }
+  100% {
+    transform: rotate(-30deg);
+  }
+}
+@keyframes cat-back-flex {
+  0% {
+    transform: rotate(12deg);
+    animation-timing-function: linear;
+  }
+  60% {
+    transform: rotate(26deg);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  }
+  78% {
+    transform: rotate(-26deg);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  }
+  100% {
+    transform: rotate(12deg);
+  }
+}
+@keyframes cat-bob {
+  0%,
+  50%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-1.6px) rotate(-0.7deg);
+  }
+  75% {
+    transform: translateY(-1.6px) rotate(0.7deg);
+  }
+}
+@keyframes cat-nod {
+  0%,
+  50%,
+  100% {
+    transform: rotate(5deg);
+  }
+  25% {
+    transform: rotate(5.8deg) translateY(0.4px);
+  }
+  75% {
+    transform: rotate(4.2deg) translateY(0.4px);
+  }
+}
+@keyframes cat-tail-sway {
+  0%,
+  100% {
+    transform: rotate(14deg);
+  }
+  50% {
+    transform: rotate(32deg);
+  }
+}
+
+/* ---------------------------------------------------------------- 走り（ギャロップ） */
+.cat[data-state='run'] .cat-front {
+  animation: cat-run-front var(--run) linear infinite;
+}
+.cat[data-state='run'] .cat-back {
+  animation: cat-run-back var(--run) var(--swing) infinite;
+}
+.cat[data-state='run'] .cat-front .cat-shin {
+  animation: cat-run-front-flex var(--run) var(--swing) infinite;
+}
+.cat[data-state='run'] .cat-back .cat-shin {
+  animation: cat-run-back-flex var(--run) var(--swing) infinite;
+}
+.cat[data-state='run'] .cat-ff,
+.cat[data-state='run'] .cat-ff .cat-shin,
+.cat[data-state='run'] .cat-bf,
+.cat[data-state='run'] .cat-bf .cat-shin {
+  animation-delay: calc(var(--run) * -0.08);
+}
+.cat[data-state='run'] .cat-body {
+  animation: cat-run-pitch var(--run) linear infinite;
+}
+.cat[data-state='run'] .cat-bob {
+  animation: cat-run-bob var(--run) var(--ease) infinite;
+}
+.cat[data-state='run'] .cat-head {
+  transform: rotate(6deg);
+}
+.cat[data-state='run'] .cat-ear {
+  transform: rotate(14deg);
+}
+.cat[data-state='run'] .cat-tail-1 {
+  transform: rotate(4deg);
+}
+.cat[data-state='run'] .cat-tail-2 {
+  transform: rotate(8deg);
+}
+.cat[data-state='run'] .cat-tail-3 {
+  transform: rotate(10deg);
+}
+.cat[data-state='run'] .cat-tail-4 {
+  transform: rotate(10deg);
+}
+.cat[data-state='run'] .cat-tail-5 {
+  transform: rotate(12deg);
+}
+
+@keyframes cat-run-front {
+  0% {
+    transform: rotate(-48deg);
+    animation-timing-function: linear;
+  }
+  45% {
+    transform: rotate(38deg);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  }
+  100% {
+    transform: rotate(-48deg);
+  }
+}
+@keyframes cat-run-front-flex {
+  0%,
+  45% {
+    transform: rotate(0deg);
+  }
+  70% {
+    transform: rotate(70deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+@keyframes cat-run-back {
+  0% {
+    transform: rotate(30deg);
+  }
+  50% {
+    transform: rotate(-46deg);
+  }
+  100% {
+    transform: rotate(30deg);
+  }
+}
+@keyframes cat-run-back-flex {
+  0% {
+    transform: rotate(30deg);
+  }
+  30% {
+    transform: rotate(-40deg);
+  }
+  60% {
+    transform: rotate(10deg);
+  }
+  100% {
+    transform: rotate(30deg);
+  }
+}
+@keyframes cat-run-pitch {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes cat-run-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(-5px);
+  }
+}
+
+/* ---------------------------------------------------------------- 座り */
+.cat[data-state='sit'] .cat-body,
+.cat[data-state='look'][data-from='sit'] .cat-body,
+.cat[data-state='groom'] .cat-body,
+.cat[data-state='tilt'] .cat-body,
+.cat[data-state='flick'] .cat-body {
+  transform: translate(2px, 27px) rotate(-38deg);
+}
+.cat[data-state='sit'] .cat-front,
+.cat[data-state='look'][data-from='sit'] .cat-front,
+.cat[data-state='groom'] .cat-front,
+.cat[data-state='tilt'] .cat-front,
+.cat[data-state='flick'] .cat-front {
+  transform: rotate(38deg) scaleY(1.04);
+}
+.cat[data-state='sit'] .cat-back,
+.cat[data-state='look'][data-from='sit'] .cat-back,
+.cat[data-state='groom'] .cat-back,
+.cat[data-state='tilt'] .cat-back,
+.cat[data-state='flick'] .cat-back {
+  transform: rotate(-84deg) scaleY(0.92);
+}
+.cat[data-state='sit'] .cat-back .cat-shin,
+.cat[data-state='look'][data-from='sit'] .cat-back .cat-shin,
+.cat[data-state='groom'] .cat-back .cat-shin,
+.cat[data-state='tilt'] .cat-back .cat-shin,
+.cat[data-state='flick'] .cat-back .cat-shin {
+  transform: rotate(150deg);
+}
+.cat[data-state='sit'] .cat-head,
+.cat[data-state='flick'] .cat-head {
+  transform: rotate(34deg);
+}
+.cat[data-state='sit'] .cat-tail-1,
+.cat[data-state='look'][data-from='sit'] .cat-tail-1,
+.cat[data-state='groom'] .cat-tail-1,
+.cat[data-state='tilt'] .cat-tail-1,
+.cat[data-state='flick'] .cat-tail-1 {
+  transform: rotate(50deg);
+}
+.cat[data-state='sit'] .cat-tail-2,
+.cat[data-state='look'][data-from='sit'] .cat-tail-2,
+.cat[data-state='groom'] .cat-tail-2,
+.cat[data-state='tilt'] .cat-tail-2,
+.cat[data-state='flick'] .cat-tail-2 {
+  transform: rotate(-66deg);
+}
+.cat[data-state='sit'] .cat-tail-3,
+.cat[data-state='look'][data-from='sit'] .cat-tail-3,
+.cat[data-state='groom'] .cat-tail-3,
+.cat[data-state='tilt'] .cat-tail-3,
+.cat[data-state='flick'] .cat-tail-3 {
+  transform: rotate(-74deg);
+}
+.cat[data-state='sit'] .cat-tail-4,
+.cat[data-state='look'][data-from='sit'] .cat-tail-4,
+.cat[data-state='groom'] .cat-tail-4,
+.cat[data-state='tilt'] .cat-tail-4,
+.cat[data-state='flick'] .cat-tail-4 {
+  transform: rotate(-40deg);
+}
+.cat[data-state='sit'] .cat-tail-5,
+.cat[data-state='look'][data-from='sit'] .cat-tail-5,
+.cat[data-state='groom'] .cat-tail-5,
+.cat[data-state='tilt'] .cat-tail-5,
+.cat[data-state='flick'] .cat-tail-5 {
+  animation: cat-tail-tip 3.2s var(--ease) infinite;
+}
+
+@keyframes cat-tail-tip {
+  0%,
+  70%,
+  100% {
+    transform: rotate(-16deg);
+  }
+  82% {
+    transform: rotate(18deg);
+  }
+}
+
+/* 座っているときや立ち止まっているときの静かな呼吸。 */
+.cat[data-state='sit'] .cat-torso,
+.cat[data-state='idle'] .cat-torso,
+.cat[data-state='look'] .cat-torso {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: cat-breathe-awake 4.2s var(--ease) infinite;
+}
+@keyframes cat-breathe-awake {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.02);
+  }
+}
+
+/* ---------------------------------------------------------------- 睡眠（丸まる） */
+.cat[data-state='sleep'] .cat-body {
+  transform: translate(10px, 27px) scale(0.8, 0.7);
+}
+.cat[data-state='sleep'] .cat-torso {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: cat-breathe 3.6s var(--ease) infinite;
+}
+.cat[data-state='sleep'] .cat-front {
+  transform: rotate(-86deg) scaleY(0.55);
+}
+.cat[data-state='sleep'] .cat-back {
+  transform: rotate(-78deg) scaleY(0.6);
+}
+.cat[data-state='sleep'] .cat-back .cat-shin,
+.cat[data-state='sleep'] .cat-front .cat-shin {
+  transform: rotate(0deg);
+}
+.cat[data-state='sleep'] .cat-head {
+  transform: translate(-10px, 14px) rotate(18deg) scale(1.12, 1.36);
+}
+.cat[data-state='sleep'] .cat-ear {
+  transform: rotate(-10deg) scale(0.9);
+}
+.cat[data-state='sleep'] .cat-tail-1 {
+  transform: rotate(-80deg);
+}
+.cat[data-state='sleep'] .cat-tail-2 {
+  transform: rotate(-80deg);
+}
+.cat[data-state='sleep'] .cat-tail-3 {
+  transform: rotate(-14deg);
+}
+.cat[data-state='sleep'] .cat-tail-4 {
+  transform: rotate(-8deg);
+}
+.cat[data-state='sleep'] .cat-tail-5 {
+  transform: rotate(-12deg);
+}
+.cat[data-state='sleep'] .cat-shadow {
+  transform: scaleX(0.8);
+}
+
+@keyframes cat-breathe {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.045);
+  }
+}
+
+/* 座るときは後ろ半身が先に下がり、前脚と頭が一拍遅れて続く。 */
+.cat[data-state='sit'] .cat-front,
+.cat[data-state='sit'] .cat-front .cat-shin {
+  transition-delay: 120ms;
+}
+.cat[data-state='sit'] .cat-head {
+  transition-delay: 180ms;
+}
+/* 立つときは前が先に上がり、後ろ脚が続く。 */
+.cat[data-state='idle'] .cat-back,
+.cat[data-state='idle'] .cat-back .cat-shin {
+  transition-delay: 90ms;
+}
+
+/* ---------------------------------------------------------------- 伸び */
+.cat[data-state='stretch'] .cat-body {
+  animation: cat-stretch-body 1.8s var(--ease) both;
+}
+.cat[data-state='stretch'] .cat-front {
+  animation: cat-stretch-front 1.8s var(--ease) both;
+}
+.cat[data-state='stretch'] .cat-head {
+  animation: cat-stretch-head 1.8s var(--ease) both;
+}
+.cat[data-state='stretch'] .cat-tail-1 {
+  transform: rotate(10deg);
+}
+.cat[data-state='stretch'] .cat-tail-2 {
+  transform: rotate(30deg);
+}
+
+@keyframes cat-stretch-body {
+  0%,
+  100% {
+    transform: none;
+  }
+  30%,
+  70% {
+    transform: translate(4px, 4px) rotate(14deg) scaleX(1.06);
+  }
+}
+@keyframes cat-stretch-front {
+  0%,
+  100% {
+    transform: none;
+  }
+  30%,
+  70% {
+    transform: rotate(-62deg) scaleY(1.05);
+  }
+}
+@keyframes cat-stretch-head {
+  0%,
+  100% {
+    transform: none;
+  }
+  30%,
+  70% {
+    transform: rotate(-22deg) translate(2px, 2px);
+  }
+}
+
+/* ---------------------------------------------------------------- 振り返り */
+.cat[data-state='look'] .cat-head {
+  animation: cat-look 1.4s var(--ease) both;
+}
+.cat[data-state='look'][data-from='sit'] .cat-head {
+  animation-name: cat-look-sit;
+}
+@keyframes cat-look {
+  0%,
+  100% {
+    transform: none;
+  }
+  25%,
+  75% {
+    transform: translate(-6px, -2px) rotate(-14deg) scaleX(-1);
+  }
+}
+@keyframes cat-look-sit {
+  0%,
+  100% {
+    transform: rotate(34deg);
+  }
+  25%,
+  75% {
+    transform: rotate(18deg) translate(-4px, -2px) scaleX(-1);
+  }
+}
+
+/* ---------------------------------------------------------------- ジャンプ */
+.cat[data-state='jump'] .cat-bob {
+  transform-origin: 66px 60px;
+  animation: cat-jump 0.9s linear both;
+}
+.cat[data-state='jump'] .cat-front {
+  animation: cat-jump-front 0.9s linear both;
+}
+.cat[data-state='jump'] .cat-back {
+  animation: cat-jump-back 0.9s linear both;
+}
+.cat[data-state='jump'] .cat-shadow {
+  animation: cat-jump-shadow 0.9s linear both;
+}
+@keyframes cat-jump {
+  0% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  24% {
+    transform: translateY(4px) rotate(2deg) scaleY(0.93);
+    animation-timing-function: cubic-bezier(0.15, 0.6, 0.4, 1);
+  }
+  50% {
+    transform: translateY(-27px) rotate(-6deg);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  62% {
+    transform: translateY(-25px) rotate(2deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.4);
+  }
+  78% {
+    transform: translateY(2.5px) rotate(1deg) scaleY(0.94);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  90% {
+    transform: translateY(-0.8px);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes cat-jump-front {
+  0%,
+  24% {
+    transform: rotate(6deg);
+    animation-timing-function: cubic-bezier(0.15, 0.6, 0.4, 1);
+  }
+  50% {
+    transform: rotate(-44deg);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  68% {
+    transform: rotate(-26deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.4);
+  }
+  80% {
+    transform: rotate(6deg);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes cat-jump-back {
+  0% {
+    transform: rotate(-8deg);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  24% {
+    transform: rotate(-26deg);
+    animation-timing-function: cubic-bezier(0.15, 0.6, 0.4, 1);
+  }
+  46% {
+    transform: rotate(46deg);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  66% {
+    transform: rotate(4deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.4);
+  }
+  80% {
+    transform: rotate(-20deg);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  100% {
+    transform: rotate(-8deg);
+  }
+}
+@keyframes cat-jump-shadow {
+  0%,
+  100% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  24%,
+  80% {
+    transform: scaleX(1.06);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  55% {
+    transform: scaleX(0.6);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+}
+
+/* ---------------------------------------------------------------- 座っているときのクリック反応 */
+/* 毛づくろい: 手前の前足を上げて数回なめる */
+.cat[data-state='groom'] .cat-fn {
+  animation: cat-groom-paw 2.4s var(--ease) both;
+}
+.cat[data-state='groom'] .cat-fn .cat-shin {
+  animation: cat-groom-shin 2.4s var(--ease) both;
+}
+.cat[data-state='groom'] .cat-head {
+  animation: cat-groom-head 2.4s var(--ease) both;
+}
+@keyframes cat-groom-paw {
+  0%,
+  100% {
+    transform: rotate(38deg) scaleY(1.04);
+  }
+  18%,
+  82% {
+    transform: rotate(-28deg) scaleY(0.9);
+  }
+}
+@keyframes cat-groom-shin {
+  0%,
+  100% {
+    transform: none;
+  }
+  18%,
+  82% {
+    transform: rotate(-96deg);
+  }
+}
+@keyframes cat-groom-head {
+  0%,
+  100% {
+    transform: rotate(34deg);
+  }
+  20% {
+    transform: rotate(52deg) translate(-1px, 2px);
+  }
+  32%,
+  56% {
+    transform: rotate(60deg) translate(-2px, 3px);
+  }
+  44%,
+  68% {
+    transform: rotate(50deg) translate(-1px, 1px);
+  }
+  80% {
+    transform: rotate(56deg) translate(-2px, 2px);
+  }
+}
+
+/* 首かしげ: 興味を持ったように首を傾ける */
+.cat[data-state='tilt'] .cat-head {
+  animation: cat-tilt-head 1.5s var(--ease) both;
+}
+@keyframes cat-tilt-head {
+  0%,
+  100% {
+    transform: rotate(34deg);
+  }
+  25%,
+  70% {
+    transform: rotate(20deg) translate(1px, -1px);
+  }
+}
+
+/* しっぽ振り: しっぽを素早く2回振る */
+.cat[data-state='flick'] .cat-tail-4 {
+  animation: cat-flick-mid 1.1s var(--ease) both;
+}
+.cat[data-state='flick'] .cat-tail-5 {
+  animation: cat-flick-tip 1.1s var(--ease) both;
+}
+@keyframes cat-flick-mid {
+  0%,
+  100% {
+    transform: rotate(-40deg);
+  }
+  20%,
+  60% {
+    transform: rotate(-48deg);
+  }
+  40%,
+  80% {
+    transform: rotate(-36deg);
+  }
+}
+@keyframes cat-flick-tip {
+  0%,
+  100% {
+    transform: rotate(-16deg);
+  }
+  24%,
+  64% {
+    transform: rotate(-58deg);
+  }
+  44%,
+  84% {
+    transform: rotate(-6deg);
+  }
+}
+
+/* ---------------------------------------------------------------- 待機中の小さな動き: 耳、しっぽ */
+.cat[data-state='idle'] .cat-tail-4,
+.cat[data-state='idle'] .cat-tail-5 {
+  animation: cat-tail-idle 4.2s var(--ease) infinite;
+}
+.cat[data-state='idle'] .cat-ear-near {
+  animation: cat-ear-twitch 7s var(--ease) 2s infinite;
+}
+.cat[data-busy='true'] .cat-tail-4,
+.cat[data-busy='true'] .cat-tail-5 {
+  animation: cat-tail-idle 1.4s var(--ease) infinite;
+}
+
+@keyframes cat-tail-idle {
+  0%,
+  100% {
+    transform: rotate(22deg);
+  }
+  50% {
+    transform: rotate(40deg);
+  }
+}
+@keyframes cat-ear-twitch {
+  0%,
+  92%,
+  100% {
+    transform: none;
+  }
+  94% {
+    transform: rotate(-14deg);
+  }
+  96% {
+    transform: rotate(4deg);
+  }
+}
+
+/* ---------------------------------------------------------------- 動きを止める設定 */
+@media (prefers-reduced-motion: reduce) {
+  .cat *,
+  .cat {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+html.motion-off .cat *,
+html.motion-off .cat,
+.cat[data-paused='true'] * {
+  animation-play-state: paused !important;
+}
+html.motion-off .cat *,
+html.motion-off .cat {
+  animation: none !important;
+  transition: none !important;
+}

@@ -1,0 +1,134 @@
+<!doctype html>
+<!--
+  public/og-image.png（1200x630）の元データ。次のコマンドで作り直す:
+  google-chrome --headless=new --hide-scrollbars --window-size=1200,630 \
+    --screenshot=public/og-image.png scripts/assets/og-image.html
+-->
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      * {
+        margin: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+      }
+      body {
+        background: #070b14;
+        color: #e8edf5;
+        font-family:
+          'Inter', 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', system-ui, sans-serif;
+        position: relative;
+        overflow: hidden;
+        padding: 72px 80px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(to right, rgb(148 163 184 / 0.06) 1px, transparent 1px),
+          linear-gradient(to bottom, rgb(148 163 184 / 0.06) 1px, transparent 1px);
+        background-size: 56px 56px;
+        -webkit-mask-image: radial-gradient(ellipse 80% 80% at 70% 0%, #000 30%, transparent 100%);
+      }
+      .glow {
+        position: absolute;
+        width: 900px;
+        height: 600px;
+        top: -320px;
+        right: -200px;
+        background: radial-gradient(closest-side, rgb(34 211 238 / 0.16), transparent);
+      }
+      .content {
+        position: relative;
+      }
+      .eyebrow {
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-size: 20px;
+        letter-spacing: 0.16em;
+        color: #22d3ee;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .eyebrow::before {
+        content: '';
+        width: 40px;
+        height: 1px;
+        background: #22d3ee;
+      }
+      h1 {
+        margin-top: 28px;
+        font-size: 96px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1;
+      }
+      .alt {
+        margin-top: 16px;
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+        font-size: 24px;
+        color: #7d8ba1;
+      }
+      .headline {
+        position: relative;
+        font-size: 44px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+      }
+      .accent {
+        background: linear-gradient(90deg, #22d3ee, #34d399);
+        -webkit-background-clip: text;
+        color: transparent;
+      }
+      .foot {
+        position: relative;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+      .meta {
+        font-size: 22px;
+        color: #9aa8bc;
+      }
+      .mark {
+        width: 64px;
+        height: 64px;
+        border-radius: 14px;
+        border: 1.5px solid rgb(34 211 238 / 0.35);
+        display: grid;
+        place-items: center;
+        font-family: 'JetBrains Mono', monospace;
+        font-weight: 600;
+        font-size: 22px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="grid"></div>
+    <div class="glow"></div>
+    <div class="content">
+      <p class="eyebrow">Software Engineer / Full-Stack Engineer</p>
+      <h1>石川 達哉</h1>
+      <p class="alt">Tatsuya Ishikawa</p>
+    </div>
+    <div class="foot">
+      <p class="headline">
+        フルスタック開発とAI駆動開発で、<br /><span class="accent">業務課題を解決する。</span>
+      </p>
+      <div style="text-align: right">
+        <div class="mark" style="margin-left: auto">TI</div>
+        <p class="meta" style="margin-top: 16px">Fukuoka, Japan</p>
+      </div>
+    </div>
+  </body>
+</html>

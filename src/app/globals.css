@@ -1,0 +1,283 @@
+@import 'tailwindcss';
+
+/* ダークモードはクラスで切り替える。<html> の `.dark` は、描画前にインラインのテーマ用スクリプト（src/lib/theme.ts）が付ける。 */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* デザイントークン。色は意味で名付けた CSS 変数を正本にし、ライトとダークは値だけを切り替える。
+ * 文字と背景の組み合わせは WCAG AA（4.5:1）以上。詳細は docs/DESIGN_SYSTEM.md。 */
+:root {
+  color-scheme: light;
+
+  --color-canvas: #f7f8fa;
+  --color-surface: #eef0f4;
+  --color-surface-raised: #ffffff;
+  --color-surface-sunken: #e8ebf0;
+  --color-ink: #16181d;
+  --color-ink-soft: #2a2e37;
+  --color-muted: #4a505c;
+  --color-subtle: #565c69;
+  --color-line: rgb(22 24 29 / 0.14);
+  --color-line-strong: rgb(22 24 29 / 0.48);
+  --color-accent: #1f4fd1;
+  --color-accent-strong: #173c9f;
+  --color-accent-soft: rgb(31 79 209 / 0.09);
+  --color-positive: #1f6b45;
+  --color-positive-soft: rgb(31 107 69 / 0.1);
+  --color-caution: #a43114;
+  --color-caution-soft: rgb(164 49 20 / 0.08);
+
+  /* ライトは白猫。輪郭線と影で明るい背景から分ける。 */
+  --cat-body: #ffffff;
+  --cat-far: #dfe2e8;
+  --cat-rim: #2a2e37;
+  /* ぼかさない1pxの輪郭。白い毛色は背景と差が小さいため、輪郭で形を示す。 */
+  --cat-outline: drop-shadow(1px 0 0 var(--cat-rim)) drop-shadow(-1px 0 0 var(--cat-rim))
+    drop-shadow(0 1px 0 var(--cat-rim)) drop-shadow(0 -1px 0 var(--cat-rim));
+
+  /* 1024px 以上で左に固定するナビゲーションの幅。 */
+  --sidebar-width: 13.75rem;
+
+  --shadow-card: 0 1px 0 rgb(18 18 17 / 0.04);
+  --shadow-card-hover: 0 24px 48px -28px rgb(18 18 17 / 0.35);
+  --shadow-pop: 0 30px 60px -30px rgb(18 18 17 / 0.45), 0 0 0 1px rgb(18 18 17 / 0.08);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --color-canvas: #111317;
+  --color-surface: #181b21;
+  --color-surface-raised: #1d2128;
+  --color-surface-sunken: #0c0e11;
+  --color-ink: #eceef2;
+  --color-ink-soft: #d8dbe2;
+  --color-muted: #b9bec9;
+  --color-subtle: #a5abb8;
+  --color-line: rgb(236 238 242 / 0.16);
+  --color-line-strong: rgb(236 238 242 / 0.42);
+  --color-accent: #8fb0ff;
+  --color-accent-strong: #adc5ff;
+  --color-accent-soft: rgb(143 176 255 / 0.14);
+  --color-positive: #7cc79a;
+  --color-positive-soft: rgb(124 199 154 / 0.12);
+  --color-caution: #ff9b85;
+  --color-caution-soft: rgb(255 155 133 / 0.1);
+
+  /* ダークは黒猫。月明かりのような輪郭で背景から浮かせる。 */
+  --cat-body: #050505;
+  --cat-far: #050505;
+  --cat-rim: rgb(237 235 230 / 0.62);
+  --cat-outline: drop-shadow(0 0 1px var(--cat-rim)) drop-shadow(0 0 0.5px var(--cat-rim));
+
+  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03);
+  --shadow-card-hover: 0 24px 48px -28px rgb(0 0 0 / 0.9);
+  --shadow-pop: 0 30px 60px -30px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(237 235 230 / 0.1);
+}
+
+@theme inline {
+  --color-canvas: var(--color-canvas);
+  --color-surface: var(--color-surface);
+  --color-surface-raised: var(--color-surface-raised);
+  --color-surface-sunken: var(--color-surface-sunken);
+  --color-ink: var(--color-ink);
+  --color-ink-soft: var(--color-ink-soft);
+  --color-muted: var(--color-muted);
+  --color-subtle: var(--color-subtle);
+  --color-line: var(--color-line);
+  --color-line-strong: var(--color-line-strong);
+  --color-accent: var(--color-accent);
+  --color-accent-strong: var(--color-accent-strong);
+  --color-accent-soft: var(--color-accent-soft);
+  --color-positive: var(--color-positive);
+  --color-positive-soft: var(--color-positive-soft);
+  --color-caution: var(--color-caution);
+  --color-caution-soft: var(--color-caution-soft);
+
+  --font-sans:
+    'Inter Variable', 'Inter', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP',
+    'Yu Gothic UI', 'Meiryo', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --shadow-card: var(--shadow-card);
+  --shadow-card-hover: var(--shadow-card-hover);
+  --shadow-pop: var(--shadow-pop);
+
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/*
+ * ------------------------------------------------------------------
+ *  基本
+ *  ------------------------------------------------------------------
+ */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-padding-top: 4.5rem;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.motion-off) {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    @apply bg-canvas font-sans text-ink;
+    line-height: 1.7;
+  }
+
+  html:lang(ja) body {
+    line-height: 1.8;
+    letter-spacing: 0.01em;
+  }
+
+  /* 日本語の組版: 見出しと大きな文字は仮名を詰め、自然な文節で改行する。 */
+  html:lang(ja) :is(h1, h2, h3, h4) {
+    font-feature-settings: 'palt' 1;
+    letter-spacing: 0.01em;
+    word-break: auto-phrase;
+  }
+
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-canvas);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  /* 折り返すときに日本語の単語を分けない（非対応のブラウザでは無視される）。 */
+  html:lang(ja) :is(p, li, dd) {
+    word-break: auto-phrase;
+    line-break: strict;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+/*
+ * ------------------------------------------------------------------
+ *  部品とユーティリティ
+ *  ------------------------------------------------------------------
+ */
+/* 全ページ共通の本文の幅。ナビを除いた領域の中央に置き、移動しても見出しの位置が変わらないようにする。 */
+@utility container-page {
+  width: 100%;
+  max-width: 64rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+
+  @media (min-width: 640px) {
+    padding-inline: 2rem;
+  }
+
+  @media (min-width: 1280px) {
+    padding-inline: 3rem;
+  }
+}
+
+/* 図の中の小さなラベル。 */
+/* グラフの塗り。印刷でも背景色を落とさない。 */
+@utility chart-mark {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+@utility eyebrow {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-subtle);
+}
+
+/* 細い線で囲んだ面（図やチャットパネルなど、限られた場所で使う）。 */
+@utility card {
+  position: relative;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface-raised);
+}
+
+@utility card-interactive {
+  transition:
+    border-color 300ms var(--ease-out-quart),
+    background-color 300ms var(--ease-out-quart);
+
+  &:hover {
+    border-color: var(--color-line-strong);
+  }
+}
+
+/* テーマ切り替え中は色の変化を止める。猫の移動は打ち切ると到着の通知が出ないため除く。 */
+.no-transitions *:not([data-cat-mover], [data-cat-mover] *) {
+  transition: none !important;
+}
+
+/* 印刷（職務経歴の PDF 保存）では、操作部品と装飾を除き、白地に黒で出す。 */
+@page {
+  size: A4;
+  margin: 12mm 13mm;
+}
+
+@media print {
+  /* 文字詰めを切る。PDF から抽出した文字が単語の途中で分かれないようにする。 */
+  [data-resume],
+  [data-resume] * {
+    font-feature-settings: normal;
+    font-kerning: none;
+    letter-spacing: normal;
+    text-rendering: auto;
+  }
+
+  /* Web フォントは PDF の文字配置が崩れて検索できなくなるため、OS の書体を使う。 */
+  [data-resume],
+  [data-resume] * {
+    font-family: Arial, 'Hiragino Sans', 'Yu Gothic', sans-serif;
+  }
+
+  :root,
+  .dark {
+    --color-canvas: #ffffff;
+    --color-surface: #ffffff;
+    --color-surface-raised: #ffffff;
+    --color-ink: #000000;
+    --color-ink-soft: #111111;
+    --color-muted: #333333;
+    --color-subtle: #444444;
+    --color-accent: #000000;
+    --color-surface-sunken: #eeeeee;
+    --color-line: #999999;
+    --color-line-strong: #555555;
+  }
+
+  [data-cat-perch],
+  #ask-ai-panel {
+    display: none !important;
+  }
+
+  .card {
+    break-inside: avoid;
+  }
+}
+
+html,
+body {
+  overflow-x: clip;
+}

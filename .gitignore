@@ -1,0 +1,39 @@
+# 依存パッケージ
+/node_modules
+
+# Next.js の生成物
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Vercel
+.vercel
+
+# 環境変数と秘密情報（コミットしない）
+.env
+.env.*
+!.env.example
+
+# OS とエディタ
+.DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# ログ
+*.log
+
+# 手元の Claude Code の設定
+.claude/settings.local.json
+
+# Quality reports & private reference material (e.g. CV / 職務経歴書) — never commit
+reports/
+private/
+*.pdf
+# 公開用の職務経歴書だけは配布物として管理する
+!public/files/resume-ja.pdf
+!public/files/resume-en.pdf
+
+# 安全性テストの一時ファイル
+.safety-*/
