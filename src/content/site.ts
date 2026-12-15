@@ -34,4 +34,7 @@ export const resumeFiles = {
   en: '/files/resume-en.pdf',
 } as const
 
-export const projectRepositories: Partial<Record<string, string>> = {}
+export const projectRepositories: Partial<Record<string, string>> = {
+  portfolio: 'https://github.com/0xishikawa-netizen/portfolio',
+  reservation: 'https://github.com/0xishikawa-netizen/reservation-management-system',
+}
